@@ -1,90 +1,127 @@
-# Tech Stack Document
+# Tech Stack Document for WSL HRIS & Attendance System
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
+This document explains, in plain language, the technologies powering the WSL Human Resources Information System (HRIS) & Attendance application. It covers how each part works, why it was chosen, and how it benefits users and developers alike.
 
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
+
+The frontend is everything you see and interact with in your web browser. Our choices make the app fast, accessible, and easy to extend:
 
 - **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
+  - Provides the structure for building pages and handling data on the server and client.
+  - Delivers fast page loads by rendering content ahead of time (server-side) and updating only what’s needed (client-side).
 - **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+  - Adds checks to catch mistakes early in development.
+  - Makes the code clearer and easier to maintain as the project grows.
+- **Tailwind CSS**
+  - A utility-first styling tool that lets us create consistent, responsive designs without writing custom CSS from scratch.
+- **shadcn/ui**
+  - A library of ready-made, accessible user interface components (buttons, forms, tables, dialogs).
+  - Speeds up building consistent screens like dashboards, request forms, and data grids.
+- **Browser APIs**
+  - **navigator.geolocation**: Captures real-time GPS coordinates when employees clock in or out.
+  - **navigator.mediaDevices**: Accesses the device camera for optional selfie verification at check-in.
+- **Mapping Library (Leaflet or React Map GL)**
+  - Visualizes clock-in locations on an interactive map for administrators.
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+These tools work together to create a polished, mobile-friendly user interface that remains fast and reliable.
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
 
-- **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+The backend powers the app’s logic, data storage, and security behind the scenes:
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+- **Node.js with Next.js API Routes**
+  - Handles server-side requests, such as saving attendance records or generating reports.
+  - Keeps frontend and backend code in a single, unified framework.
+- **Better Auth**
+  - Manages user sign-up, sign-in, and secure sessions.
+  - Will be extended for role-based access (Employees vs. Admins) and to send one-time passwords (OTP) via WhatsApp.
+- **PostgreSQL**
+  - A reliable, open-source relational database.
+  - Supports geospatial data types (via PostGIS) for accurate location-based checks.
+- **Drizzle ORM**
+  - Provides a type-safe way to define database tables and queries.
+  - Ensures data is read and written correctly, reducing runtime errors.
+- **Zod**
+  - A validation library that checks all incoming data (form submissions and API calls).
+  - Guarantees that required fields are present and correctly formatted before the data is saved.
+- **Service Layer (Custom Utilities)**
+  - Encapsulates complex business logic—such as payroll calculations, distance checks, and report generation—in dedicated modules.
+  - Keeps API route code clean and easier to test.
+
+Together, these components handle data validation, secure storage, and the core “brains” of the application.
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
 
-- **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+This section covers how we build, host, and update the application reliably:
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- **Version Control with Git & GitHub**
+  - Tracks all changes to the codebase.
+  - Enables team collaboration, code reviews, and rollbacks if needed.
+- **Docker & Docker Compose**
+  - Packages the app, database, and all dependencies into containers.
+  - Ensures everyone (developers, testers, and production servers) runs the same environment.
+- **CI/CD Pipeline (e.g., GitHub Actions)**
+  - Automatically runs tests and builds on every pull request.
+  - Deploys to staging or production when code is merged, reducing manual errors.
+- **Hosting Platform**
+  - Can be deployed to services like Vercel (optimized for Next.js) or container platforms on AWS/Azure.
+  - Offers scalability, so the system can grow with your organization.
+- **Environment Variable Management**
+  - Uses `.env` files to securely store credentials (database passwords, API keys).
+  - Keeps secrets out of the code repository.
+
+This setup ensures consistent builds, reliable testing, and smooth rollouts of new features.
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+We rely on specialized external services to add functionality quickly and securely:
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- **Onesender API**
+  - Sends one-time passcodes (OTP) via WhatsApp for additional login security.
+- **Cloud Storage (AWS S3 or Cloudinary)**
+  - Stores uploaded selfies and other media files.
+  - Keeps the database lean by offloading binary data.
+- **PDF-lib & xlsx**
+  - Generate PDF payslips and Excel reports directly from the application.
+- **Logging Service (Pino)**
+  - Captures errors and important events in production.
+  - Helps with debugging issues related to attendance, payroll, or system health.
+
+These integrations enrich the system without reinventing the wheel.
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+We have built in multiple layers of protection and speed enhancements:
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+- **Authentication & Authorization**
+  - Secure session handling via Better Auth.
+  - Role-Based Access Control (RBAC) ensures only the right users see or modify sensitive data.
+- **OTP via WhatsApp**
+  - Adds an extra step in login to prevent unauthorized access.
+- **Data Validation & Error Handling**
+  - Zod checks all inputs.
+  - Centralized error handlers provide clear feedback (e.g., "You are outside the allowed office radius").
+- **Web Security Best Practices**
+  - CSRF protection on all forms.
+  - Rate limiting on login and OTP endpoints.
+  - Content Security Policy (CSP) headers to reduce cross-site scripting risks.
+  - HTTPS encryption for data in transit.
+- **Performance Optimizations**
+  - Server-side rendering (SSR) and static generation for fast page loads.
+  - Code-splitting and lazy loading of components.
+  - Caching strategies (e.g., Next.js caching, React Query) for frequently accessed data.
 
-These strategies work together to give users a fast, secure experience every time.
+These measures keep user data safe and the application responsive under load.
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+In summary, the WSL HRIS & Attendance System is built with a thoughtfully chosen set of technologies that:
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- Provide a **fast and responsive user interface** (Next.js, Tailwind CSS, shadcn/ui).
+- Ensure **robust backend services** and **data integrity** (Node.js, PostgreSQL, Drizzle ORM).
+- Offer **secure authentication** and **role-based access** (Better Auth, OTP via WhatsApp).
+- Enable **easy collaboration** and **reliable deployments** (GitHub, Docker, CI/CD).
+- Integrate **third-party services** for messaging, storage, and reporting.
+- Incorporate **security best practices** and **performance optimizations** to deliver a smooth, trustworthy experience.
+
+This tech stack aligns with the project’s goals of scalability, maintainability, and user-centric design—ensuring that both employees and administrators can rely on a secure, efficient, and feature-rich HRIS platform.
