@@ -1,117 +1,105 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document: WSL HRIS & Attendance System
 
 ## 1. Project Overview
+The WSL HRIS & Attendance System is a web-based Human Resource Information and Attendance platform designed to streamline employee time tracking, leave and cash advance requests, and payroll management. Built on a robust Next.js starter kit (`ws-hybrid-hris-attendance`), it provides secure user authentication, real-time geolocation-based attendance logging, and dynamic dashboards for both employees and administrators.
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
-
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+This system addresses common HR challenges—manual attendance tracking, error-prone payroll calculations, and scattered leave requests—by centralizing all data in a PostgreSQL database and offering role-based access controls. Success is measured by reliable attendance capture within office geofences, accurate payroll generation, and timely approval workflows for leave and cash advances, all delivered with a modern, responsive UI.
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+### In-Scope (Version 1.0)
+- User Authentication
+  - Sign-up, sign-in, session management via Better Auth
+  - Role-Based Access Control (Employees vs. Admin/HR)
+  - OTP via WhatsApp gateway (Onesender API)
+- Employee Dashboard
+  - Clock in/out with timestamp, GPS capture, optional selfie
+  - Attendance history list and map view
+  - Leave and cash advance request forms
+- Admin/HR Dashboard
+  - Employee profile management (CRUD)
+  - Approval workflows for leave and advances
+  - Real-time attendance monitoring
+  - Payroll engine to calculate payslips based on attendance logs
+- Reporting Module
+  - Generate attendance and payroll reports
+  - Export to PDF and Excel
+- Database & API
+  - PostgreSQL schema for employees, attendance_logs, shifts, leave_requests, cash_advances, payroll
+  - Drizzle ORM for type-safe queries
+  - Next.js App Router API endpoints for all features
+- UI & Theming
+  - Tailwind CSS and shadcn/ui components
+  - Light and dark mode support
+- DevOps & Workflow
+  - Docker/Docker Compose for environment consistency
+  - Task-manager CLI to guide feature development
+  - Basic unit and integration tests
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+### Out-of-Scope (Future Phases)
+- Mobile native apps (iOS/Android)
+- Biometric integrations beyond selfie capture
+- Advanced analytics with machine learning
+- Multi-language (i18n) support
+- Third-party integrations beyond Onesender and cloud storage (e.g., ERP sync)
+- Multi-tenant support
 
 ## 3. User Flow
+When a new user arrives, they navigate to the sign-up page, enter their details, and receive a WhatsApp OTP to confirm their account. After verifying, they log in and land on a protected dashboard. The system checks their role—if they’re an employee, they see the Employee Dashboard; if they’re an Admin/HR user, they see the Admin Dashboard.
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
-
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+Employees use the Clock In button to capture time, GPS location, and an optional selfie. They can review past attendance records, submit leave or cash advance requests via simple forms, and view status updates. Admins see a sidebar with links for employee management, approval queues, attendance monitoring with a map view, and a payroll section. They can approve or reject requests, run the payroll engine to generate payslips, and export or schedule reports.
 
 ## 4. Core Features
-
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **Authentication & RBAC**: Better Auth with role-based guards, OTP via Onesender, session management
+- **Employee Clock-in/Clock-out**: Capture timestamp, GPS via navigator.geolocation, photo via navigator.mediaDevices, verify within office radius
+- **Attendance History**: Table and interactive map visualization (Leaflet or React Map GL)
+- **Leave & Cash Advance Requests**: Form validation with Zod, CRUD API endpoints, approval workflows
+- **Payroll Engine**: Service layer to calculate salary, overtime, lateness, generate payslips
+- **Reporting**: Aggregate data, export to PDF (pdf-lib) and Excel (xlsx)
+- **Admin Employee Management**: CRUD for employee profiles, assign shifts, office locations
+- **UI Components**: Reusable buttons, tables, dialogs, forms using shadcn/ui and Tailwind CSS
+- **Containerization**: Docker configuration for app, database, and services
+- **Task Management**: CLI-guided tasks and CLAUDE.md documentation for disciplined dev workflow
 
 ## 5. Tech Stack & Tools
-
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- **Framework**: Next.js (App Router) with TypeScript
+- **Authentication**: Better Auth, Onesender API for WhatsApp OTP
+- **Database**: PostgreSQL (with PostGIS extension) via Drizzle ORM
+- **Styling**: Tailwind CSS, shadcn/ui component library
+- **Geolocation & Camera**: Browser APIs (`navigator.geolocation`, `navigator.mediaDevices`)
+- **Mapping**: Leaflet or React Map GL
+- **Storage**: AWS S3 or Cloudinary for selfies
+- **Containerization**: Docker, Docker Compose
+- **Validation**: Zod for schema-based validation
+- **Testing**: Jest/Vitest for unit, integration tests; Playwright/Cypress for E2E
+- **Logging**: Pino or similar logging library
+- **Task Management**: Task-manager CLI
 
 ## 6. Non-Functional Requirements
-
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance**: Page load under 2s; API responses under 500ms for common queries
+- **Scalability**: Support up to 5,000 users and 1M attendance records without degradation
+- **Security**: HTTPS only; JWT for sessions; CSRF protection; rate limiting on login/OTP endpoints; strict CSP headers
+- **Compliance**: GDPR-ready data handling; secure storage of personal data and images
+- **Usability**: WCAG AA accessibility; mobile-responsive design; clear error messages
+- **Reliability**: 99.9% uptime; daily backups of database; logging and alerting on errors
 
 ## 7. Constraints & Assumptions
-
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- **Constraints**:
+  - Better Auth and Onesender API rate limits apply
+  - PostgreSQL and PostGIS must be available in target environment
+  - Docker must be supported on deployment platform
+- **Assumptions**:
+  - Users have modern browsers with geolocation and camera support
+  - Admins and HR staff will access via desktop; employees may use mobile web
+  - Environment variables (`.env`) will be managed securely by DevOps
 
 ## 8. Known Issues & Potential Pitfalls
-
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **GPS Accuracy**: Mobile GPS drift could mark valid clock-ins as invalid. Mitigation: allow a small radius tolerance (e.g., ±50m) and display a warning before submission.
+- **Image Upload Delays**: Large selfies may slow down attendance submission. Mitigation: compress images client-side or enforce size limits.
+- **API Rate Limits**: OTP service may throttle logins. Mitigation: implement exponential backoff and cache recent OTP requests.
+- **Timezone Handling**: Attendance timestamps across regions could misalign. Mitigation: store UTC timestamps and convert on the client based on user locale.
+- **Data Migrations**: Schema changes could break migrations. Mitigation: use versioned migrations and test them in staging.
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD provides a clear, unambiguous blueprint for the WSL HRIS & Attendance System. It covers all required features, technical decisions, and precautions to ensure that an AI model can generate subsequent technical and architectural documents without further clarification.
